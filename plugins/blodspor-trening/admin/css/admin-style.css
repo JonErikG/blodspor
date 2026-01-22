@@ -1,0 +1,374 @@
+/* Blodspor Trening Admin Styles */
+
+.blodspor-wrap {
+    max-width: 1400px;
+}
+
+/* Dashboard Cards */
+.dashboard-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin: 30px 0;
+}
+
+.dashboard-card {
+    background: #fff;
+    border: 1px solid #ccd0d4;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.dashboard-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+.dashboard-card .card-icon {
+    font-size: 48px;
+}
+
+.dashboard-card .card-content h3 {
+    margin: 0 0 10px 0;
+    font-size: 16px;
+    color: #1d2327;
+}
+
+.dashboard-card .card-number {
+    font-size: 32px;
+    font-weight: bold;
+    margin: 10px 0;
+    color: #2271b1;
+}
+
+.dashboard-card .card-description {
+    color: #646970;
+    font-size: 14px;
+}
+
+/* Dashboard Section */
+.dashboard-section {
+    background: #fff;
+    padding: 20px;
+    border: 1px solid #ccd0d4;
+    border-radius: 8px;
+    margin: 20px 0;
+}
+
+.dashboard-section h2 {
+    margin-top: 0;
+}
+
+.quickstart-buttons {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.quickstart-buttons .button-hero {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Dogs/Trails Grid */
+.dogs-grid,
+.trails-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+    margin: 20px 0;
+}
+
+.dog-card,
+.trail-card,
+.program-card {
+    background: #fff;
+    border: 1px solid #ccd0d4;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.dog-card:hover,
+.trail-card:hover,
+.program-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+.dog-card h3,
+.trail-card h3 {
+    margin-top: 0;
+    color: #1d2327;
+    font-size: 18px;
+}
+
+.dog-card p,
+.trail-card p {
+    margin: 8px 0;
+    color: #50575e;
+}
+
+.dog-actions,
+.trail-actions {
+    margin-top: 15px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+/* Modals */
+.blodspor-modal {
+    display: none;
+    position: fixed;
+    z-index: 100000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0,0,0,0.6);
+}
+
+.modal-content {
+    background-color: #fff;
+    margin: 5% auto;
+    padding: 30px;
+    border: 1px solid #ccd0d4;
+    border-radius: 8px;
+    width: 90%;
+    max-width: 800px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    position: relative;
+}
+
+.modal-content.modal-large {
+    max-width: 1200px;
+}
+
+.modal-content .close {
+    color: #646970;
+    float: right;
+    font-size: 32px;
+    font-weight: bold;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.modal-content .close:hover,
+.modal-content .close:focus {
+    color: #000;
+}
+
+.modal-content h2 {
+    margin-top: 0;
+    color: #1d2327;
+}
+
+/* Trail Form Container */
+.trail-form-container {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 30px;
+    margin: 20px 0;
+}
+
+.trail-form-left,
+.trail-form-right {
+    min-width: 0;
+}
+
+.trail-form-right h3 {
+    margin-top: 0;
+}
+
+#trail-length-display {
+    margin: 10px 0;
+    font-size: 16px;
+    color: #1d2327;
+}
+
+/* Programs */
+.program-filter {
+    background: #fff;
+    padding: 15px;
+    border: 1px solid #ccd0d4;
+    border-radius: 8px;
+    margin: 20px 0;
+}
+
+.program-level-section {
+    margin: 30px 0;
+}
+
+.program-level-section h2 {
+    background: linear-gradient(to right, #f0f0f1, transparent);
+    padding: 15px 20px;
+    border-left: 4px solid #2271b1;
+    margin: 0 0 20px 0;
+    font-size: 20px;
+}
+
+.programs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 20px;
+}
+
+.program-card .program-header {
+    border-bottom: 2px solid #f0f0f1;
+    padding-bottom: 15px;
+    margin-bottom: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.program-card .program-header h3 {
+    margin: 0;
+    color: #1d2327;
+    font-size: 18px;
+}
+
+.week-badge {
+    background: #2271b1;
+    color: #fff;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.program-specs {
+    background: #f6f7f7;
+    padding: 15px;
+    border-radius: 5px;
+    margin: 15px 0;
+}
+
+.spec-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 8px 0;
+    color: #50575e;
+}
+
+.spec-item .dashicons {
+    color: #2271b1;
+}
+
+.program-instructions {
+    margin: 15px 0;
+}
+
+.program-instructions h4 {
+    margin: 0 0 10px 0;
+    color: #1d2327;
+    font-size: 14px;
+}
+
+.program-instructions p {
+    color: #50575e;
+    line-height: 1.6;
+}
+
+.program-footer {
+    border-top: 1px solid #f0f0f1;
+    padding-top: 15px;
+    margin-top: 15px;
+}
+
+/* Session Info */
+#session-info {
+    background: #f6f7f7;
+    padding: 20px;
+    border-radius: 8px;
+    margin: 20px 0;
+}
+
+#session-info p {
+    margin: 10px 0;
+    font-size: 16px;
+}
+
+#session-info strong {
+    color: #1d2327;
+    display: inline-block;
+    min-width: 120px;
+}
+
+#gps-status {
+    font-weight: bold;
+}
+
+/* Analysis */
+.analysis-summary {
+    padding: 20px;
+}
+
+.analysis-summary h3 {
+    color: #1d2327;
+    border-bottom: 2px solid #2271b1;
+    padding-bottom: 10px;
+    margin-top: 30px;
+}
+
+.analysis-summary ul {
+    list-style: none;
+    padding: 0;
+}
+
+.analysis-summary ul li {
+    padding: 10px;
+    margin: 5px 0;
+    background: #f6f7f7;
+    border-left: 4px solid #2271b1;
+    border-radius: 4px;
+}
+
+/* Leaflet Map Adjustments */
+.leaflet-container {
+    border-radius: 8px;
+    border: 1px solid #ccd0d4;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .trail-form-container {
+        grid-template-columns: 1fr;
+    }
+    
+    .dashboard-cards {
+        grid-template-columns: 1fr;
+    }
+    
+    .dogs-grid,
+    .trails-grid,
+    .programs-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .modal-content {
+        width: 95%;
+        margin: 10% auto;
+        padding: 20px;
+    }
+}
+
+/* Utility Classes */
+.ul-disc {
+    list-style-type: disc;
+    padding-left: 30px;
+}
+
+.ul-disc li {
+    margin: 8px 0;
+}

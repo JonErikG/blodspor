@@ -1,0 +1,13 @@
+{
+  "name": "xexun-proxy",
+  "version": "1.0.0",
+  "description": "TCP-to-HTTP proxy for Xexun GPS trackers",
+  "main": "xexun-proxy.js",
+  "scripts": {
+    "start": "node xexun-proxy.js",
+    "pm2": "pm2 start xexun-proxy.js --name xexun-proxy"
+  },
+  "keywords": ["xexun", "gps", "proxy", "tcp"],
+  "author": "",
+  "license": "MIT"
+}
