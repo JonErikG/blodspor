@@ -20,11 +20,12 @@
         // Store dog GPS source in JavaScript
         if ($dog) {
             echo '<script>';
-            echo 'var blodsporDogConfig = {';
-            echo '  dog_id: ' . intval($dog->id) . ',';
-            echo '  gps_source: "' . esc_attr($dog->gps_source ?: 'phone') . '",';
-            echo '  xexun_imei: "' . esc_attr($dog->xexun_imei ?: '') . '"';
-            echo '};';
+            $config = array(
+                'dog_id' => intval($dog->id),
+                'gps_source' => $dog->gps_source ?: 'phone',
+                'xexun_imei' => $dog->xexun_imei ?: '',
+            );
+            echo 'var blodsporDogConfig = ' . wp_json_encode($config) . ';';
             echo '</script>';
         }
         ?>

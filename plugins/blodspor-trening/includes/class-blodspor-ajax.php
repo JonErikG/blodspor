@@ -1059,21 +1059,21 @@ class Blodspor_Ajax {
         // Get new GPS points since last_id (join sessions to ensure dog match even if dog_id is null in tracking table)
         $gps_table = $wpdb->prefix . 'gps_tracking';
         $sessions_table = $wpdb->prefix . 'training_sessions';
-        $query = $wpdb->prepare(
-            "SELECT gt.id, gt.latitude, gt.longitude, gt.altitude, gt.speed, gt.heading, gt.accuracy, gt.timestamp
-             FROM $gps_table gt
-             LEFT JOIN $sessions_table ts ON ts.id = gt.session_id
-             WHERE (gt.dog_id = %d OR ts.dog_id = %d)
-             AND gt.source = 'xexun'
-             AND gt.id > %d
-             ORDER BY gt.id ASC
-             LIMIT 50",
-            $dog_id,
-            $dog_id,
-            $last_id
+        $gps_points = $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT gt.id, gt.latitude, gt.longitude, gt.altitude, gt.speed, gt.heading, gt.accuracy, gt.timestamp
+                 FROM $gps_table gt
+                 LEFT JOIN $sessions_table ts ON ts.id = gt.session_id
+                 WHERE (gt.dog_id = %d OR ts.dog_id = %d)
+                 AND gt.source = 'xexun'
+                 AND gt.id > %d
+                 ORDER BY gt.id ASC
+                 LIMIT 50",
+                $dog_id,
+                $dog_id,
+                $last_id
+            )
         );
-        
-        $gps_points = $wpdb->get_results($query);
         
         if (!$gps_points) {
             wp_send_json_success(array());
