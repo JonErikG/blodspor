@@ -25,7 +25,8 @@
                 'gps_source' => $dog->gps_source ?: 'phone',
                 'xexun_imei' => $dog->xexun_imei ?: '',
             );
-            echo 'var blodsporDogConfig = ' . wp_json_encode($config) . ';';
+            // Encode config with HTML-safe JSON to avoid injecting into script context
+            echo 'var blodsporDogConfig = ' . wp_json_encode($config, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ';';
             echo '</script>';
         }
         ?>
