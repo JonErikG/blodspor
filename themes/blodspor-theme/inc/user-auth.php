@@ -230,7 +230,7 @@ function blodspor_process_registration()
         $user_id = wp_create_user($username, $password, $email);
 
         if (is_wp_error($user_id)) {
-            echo '<div class="alert alert-error">' . $user_id->get_error_message() . '</div>';
+            echo '<div class="alert alert-error">' . esc_html($user_id->get_error_message()) . '</div>';
         } else {
             // Update user meta
             wp_update_user(array(

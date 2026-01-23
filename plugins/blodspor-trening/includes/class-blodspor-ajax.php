@@ -752,19 +752,24 @@ class Blodspor_Ajax {
             wp_send_json_error('Du må være innlogget');
         }
         $user_id = get_current_user_id();
-        $sub = isset($_POST['subscription']) ? $_POST['subscription'] : null;
-        if (!$sub || empty($sub['endpoint'])) {
+        $sub = isset($_POST['subscription']) ? wp_unslash($_POST['subscription']) : null;
+        if (!is_array($sub) || empty($sub['endpoint'])) {
             wp_send_json_error('Ugyldig abonnement');
         }
+        // Sanitize all incoming subscription fields before using them in SQL
+        $endpoint = sanitize_text_field($sub['endpoint']);
+        $p256dh = isset($sub['keys']['p256dh']) ? sanitize_text_field($sub['keys']['p256dh']) : null;
+        $auth = isset($sub['keys']['auth']) ? sanitize_text_field($sub['keys']['auth']) : null;
+
         global $wpdb;
         $table = $wpdb->prefix . 'push_subscriptions';
         // Sjekk om finnes fra før
-        $existing_id = $wpdb->get_var($wpdb->prepare("SELECT id FROM $table WHERE user_id = %d AND endpoint = %s", $user_id, $sub['endpoint']));
+        $existing_id = $wpdb->get_var($wpdb->prepare("SELECT id FROM $table WHERE user_id = %d AND endpoint = %s", $user_id, $endpoint));
         $data = array(
             'user_id' => $user_id,
-            'endpoint' => sanitize_text_field($sub['endpoint']),
-            'p256dh' => isset($sub['keys']['p256dh']) ? sanitize_text_field($sub['keys']['p256dh']) : null,
-            'auth' => isset($sub['keys']['auth']) ? sanitize_text_field($sub['keys']['auth']) : null,
+            'endpoint' => $endpoint,
+            'p256dh' => $p256dh,
+            'auth' => $auth,
         );
         if ($existing_id) {
             $wpdb->update($table, $data, array('id' => $existing_id));
@@ -783,13 +788,14 @@ class Blodspor_Ajax {
             wp_send_json_error('Du må være innlogget');
         }
         $user_id = get_current_user_id();
-        $endpoint = isset($_POST['endpoint']) ? sanitize_text_field($_POST['endpoint']) : '';
-        if (!$endpoint) {
+        $endpoint = isset($_POST['endpoint']) ? sanitize_text_field(wp_unslash($_POST['endpoint'])) : '';
+        if (!$endpoint || !is_string($endpoint)) {
             wp_send_json_error('Mangler endpoint');
         }
         global $wpdb;
         $table = $wpdb->prefix . 'push_subscriptions';
-        $wpdb->delete($table, array('user_id' => $user_id, 'endpoint' => $endpoint));
+        // Bruk en eksplisitt prepare for å unngå SQL-injeksjon og sikre korrekt datatyper
+        $wpdb->query($wpdb->prepare("DELETE FROM $table WHERE user_id = %d AND endpoint = %s", $user_id, $endpoint));
         wp_send_json_success('Abonnement slettet');
     }
     
@@ -1142,8 +1148,10 @@ class Blodspor_Ajax {
             }
 
             // Logging: hver mottatt datapakke fra portal
-            $log_lat = isset($rec['lat']) ? $rec['lat'] : (isset($rec['latitude']) ? $rec['latitude'] : null);
-            $log_lon = isset($rec['lng']) ? $rec['lng'] : (isset($rec['lon']) ? $rec['lon'] : (isset($rec['longitude']) ? $rec['longitude'] : null));
+            $log_x = isset($rec['x']) ? $rec['x'] : null; // longitude when coordinate system is lat/lon
+            $log_y = isset($rec['y']) ? $rec['y'] : null; // latitude when coordinate system is lat/lon
+            $log_lat = isset($rec['lat']) ? $rec['lat'] : (isset($rec['latitude']) ? $rec['latitude'] : $log_y);
+            $log_lon = isset($rec['lng']) ? $rec['lng'] : (isset($rec['lon']) ? $rec['lon'] : (isset($rec['longitude']) ? $rec['longitude'] : $log_x));
             $log_ts  = isset($rec['ts']) ? $rec['ts'] : (isset($rec['timestamp']) ? $rec['timestamp'] : time());
             $log_age = time() - (intval($log_ts > 2000000000 ? $log_ts / 1000 : $log_ts));
             self::xexun_log('Xexun JSON push: imei=' . $imei . ' lat=' . $log_lat . ' lon=' . $log_lon . ' ts=' . $log_ts . ' age_s=' . $log_age);
@@ -1174,8 +1182,10 @@ class Blodspor_Ajax {
             }
 
             // Felt-navn fra portalen kan variere; støtt vanlige aliaser
-            $lat = isset($rec['lat']) ? $rec['lat'] : (isset($rec['latitude']) ? $rec['latitude'] : null);
-            $lon = isset($rec['lng']) ? $rec['lng'] : (isset($rec['lon']) ? $rec['lon'] : (isset($rec['longitude']) ? $rec['longitude'] : null));
+            $x = isset($rec['x']) ? $rec['x'] : null; // longitude when coordinate system is lat/lon
+            $y = isset($rec['y']) ? $rec['y'] : null; // latitude when coordinate system is lat/lon
+            $lat = isset($rec['lat']) ? $rec['lat'] : (isset($rec['latitude']) ? $rec['latitude'] : $y);
+            $lon = isset($rec['lng']) ? $rec['lng'] : (isset($rec['lon']) ? $rec['lon'] : (isset($rec['longitude']) ? $rec['longitude'] : $x));
             
             // Sjekk om lat/lon er tomme strenger eller null eller ikke-numeriske
             if (empty($lat) || empty($lon) || !is_numeric($lat) || !is_numeric($lon)) {

@@ -121,17 +121,34 @@ class XexunPlatformPoller {
      */
     makeApiRequest(path) {
         return new Promise((resolve, reject) => {
-            try {
-                const cmd = `curl -s -X GET 'https://tracker.xexun.com${path}' \\
-                  -H "Authorization: ${this.token}" \\
-                  -H "Accept: application/json"`;
-                
-                const result = execSync(cmd, { encoding: 'utf-8' });
-                const data = JSON.parse(result);
-                resolve(data);
-            } catch (e) {
-                reject(e);
-            }
+            const url = new URL(`https://tracker.xexun.com${path}`);
+            const options = {
+                method: 'GET',
+                headers: {
+                    'Authorization': this.token,
+                    'Accept': 'application/json'
+                },
+                timeout: 15000
+            };
+
+            const req = https.request(url, options, (res) => {
+                let body = '';
+                res.on('data', chunk => { body += chunk; });
+                res.on('end', () => {
+                    try {
+                        resolve(JSON.parse(body || '{}'));
+                    } catch (err) {
+                        reject(err);
+                    }
+                });
+            });
+
+            req.on('error', reject);
+            req.on('timeout', () => {
+                req.destroy(new Error('Request timed out'));
+            });
+
+            req.end();
         });
     }
     

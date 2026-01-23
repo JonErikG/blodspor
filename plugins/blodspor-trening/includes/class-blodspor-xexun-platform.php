@@ -132,10 +132,13 @@ class Blodspor_Xexun_Platform {
                 // Lagre GPS-punkt
                 $tracking_table = $wpdb->prefix . 'gps_tracking';
                 
+                $latitude = $gps['latitude'] ?? $gps['lat'] ?? $gps['y'] ?? 0;
+                $longitude = $gps['longitude'] ?? $gps['lng'] ?? $gps['lon'] ?? $gps['x'] ?? 0;
+
                 $wpdb->insert($tracking_table, array(
                     'session_id' => $session->session_id,
-                    'latitude' => $gps['latitude'] ?? $gps['lat'] ?? 0,
-                    'longitude' => $gps['longitude'] ?? $gps['lng'] ?? $gps['lon'] ?? 0,
+                    'latitude' => $latitude,
+                    'longitude' => $longitude,
                     'altitude' => $gps['altitude'] ?? 0,
                     'accuracy' => $gps['accuracy'] ?? 10,
                     'speed' => $gps['speed'] ?? 0,

@@ -142,14 +142,14 @@ class Blodspor_Xexun {
                      ($content[$pos+2] << 8) | $content[$pos+3];
         $pos += 4;
         
-        // Latitude (DOUBLE, 8 bytes)
-        $lat_bytes = array_slice($content, $pos, 8);
-        $latitude = self::parse_double($lat_bytes);
-        $pos += 8;
-        
-        // Longitude (DOUBLE, 8 bytes)
+        // Longitude first (DOUBLE, 8 bytes) - Xexun sends longitude before latitude
         $lon_bytes = array_slice($content, $pos, 8);
         $longitude = self::parse_double($lon_bytes);
+        $pos += 8;
+        
+        // Latitude second (DOUBLE, 8 bytes) - Xexun sends latitude after longitude
+        $lat_bytes = array_slice($content, $pos, 8);
+        $latitude = self::parse_double($lat_bytes);
         $pos += 8;
         
         // Altitude (FLOAT, 4 bytes)
@@ -285,12 +285,12 @@ class Blodspor_Xexun {
                      ($content[$pos+2] << 8) | $content[$pos+3];
         $pos += 4;
         
-        $lat_bytes = array_slice($content, $pos, 8);
-        $latitude = self::parse_double($lat_bytes);
-        $pos += 8;
-        
         $lon_bytes = array_slice($content, $pos, 8);
         $longitude = self::parse_double($lon_bytes);
+        $pos += 8;
+        
+        $lat_bytes = array_slice($content, $pos, 8);
+        $latitude = self::parse_double($lat_bytes);
         
         return array(
             'timestamp' => $timestamp,
@@ -458,6 +458,10 @@ class Blodspor_Xexun {
             return false;
         }
         
+        $coords = self::normalize_coordinates($gps_data['latitude'], $gps_data['longitude']);
+        $gps_data['latitude'] = $coords['latitude'];
+        $gps_data['longitude'] = $coords['longitude'];
+
         error_log('Xexun store_gps_data: Saving GPS for session ' . $session_id . ' - lat: ' . $gps_data['latitude'] . ', lon: ' . $gps_data['longitude']);
         
         $wpdb->insert(
@@ -482,5 +486,24 @@ class Blodspor_Xexun {
         }
         
         return $wpdb->insert_id;
+    }
+
+    /**
+     * Normalize coordinates. If they look swapped, fix them.
+     * Norway bounding box heuristic: lat 55..72, lon 4..32.
+     */
+    private static function normalize_coordinates($latitude, $longitude) {
+        $lat = floatval($latitude);
+        $lon = floatval($longitude);
+
+        $norway = ($lat >= 55 && $lat <= 72 && $lon >= 4 && $lon <= 32);
+        $norway_swapped = ($lon >= 55 && $lon <= 72 && $lat >= 4 && $lat <= 32);
+
+        if (!$norway && $norway_swapped) {
+            error_log('Xexun normalize: Swapping coordinates (lat=' . $lat . ', lon=' . $lon . ')');
+            return array('latitude' => $lon, 'longitude' => $lat);
+        }
+
+        return array('latitude' => $lat, 'longitude' => $lon);
     }
 }
